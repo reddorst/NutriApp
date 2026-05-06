@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-accent-green: #10B981;
+  --color-sidebar-bg: #1E293B;
+  --color-app-bg: #F0F4F4;
+}
+
+@layer base {
+  body {
+    @apply bg-app-bg text-slate-800 font-sans antialiased;
+  }
+}
+
+@layer utilities {
+  .card {
+    @apply bg-white border border-slate-200 shadow-sm rounded-xl;
+  }
+  
+  .metric-pill {
+    @apply bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg;
+  }
+
+  .glass-card {
+    @apply bg-white border border-slate-200 shadow-sm rounded-xl;
+  }
+}
+
+.markdown-body {
+  @apply prose prose-slate max-w-none;
+}
+

@@ -1,0 +1,103 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(data) {
+      return isSignedIn() && data.ownerId == request.auth.uid;
+    }
+
+    // Patient Validation
+    function isValidPatient(data) {
+      return data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 200
+          && data.email is string && data.email.size() > 0
+          && data.ownerId == request.auth.uid;
+    }
+
+    match /patients/{patientId} {
+      allow create: if isSignedIn() && isValidId(patientId) && isValidPatient(incoming())
+          && (incoming().keys().hasAll(['fullName', 'email', 'ownerId', 'createdAt']) && incoming().keys().size() >= 4);
+      allow get: if isOwner(existing());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if isOwner(existing()) && isValidPatient(incoming())
+          && incoming().ownerId == existing().ownerId;
+      allow delete: if isOwner(existing());
+    }
+
+    // Appointment Validation
+    function isValidAppointment(data) {
+      return data.patientId is string && data.patientId.size() > 0
+          && data.date is string && data.date.size() > 0
+          && data.status in ['pending', 'confirmed', 'cancelled', 'completed']
+          && data.ownerId == request.auth.uid;
+    }
+
+    match /appointments/{appointmentId} {
+      allow create: if isSignedIn() && isValidId(appointmentId) && isValidAppointment(incoming())
+          && exists(/databases/$(database)/documents/patients/$(incoming().patientId))
+          && get(/databases/$(database)/documents/patients/$(incoming().patientId)).data.ownerId == request.auth.uid;
+      allow get: if isOwner(existing());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if isOwner(existing()) && isValidAppointment(incoming())
+          && incoming().ownerId == existing().ownerId;
+      allow delete: if isOwner(existing());
+    }
+
+    // Measurement Validation
+    function isValidMeasurement(data) {
+      return data.patientId is string && data.patientId.size() > 0
+          && data.weight is number && data.weight > 0
+          && data.ownerId == request.auth.uid;
+    }
+
+    match /measurements/{measurementId} {
+      allow create: if isSignedIn() && isValidId(measurementId) && isValidMeasurement(incoming())
+          && exists(/databases/$(database)/documents/patients/$(incoming().patientId))
+          && get(/databases/$(database)/documents/patients/$(incoming().patientId)).data.ownerId == request.auth.uid;
+      allow get: if isOwner(existing());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if isOwner(existing()) && isValidMeasurement(incoming())
+          && incoming().ownerId == existing().ownerId;
+      allow delete: if isOwner(existing());
+    }
+
+    // MealPlan Validation
+    function isValidMealPlan(data) {
+      return data.patientId is string && data.patientId.size() > 0
+          && data.title is string && data.title.size() > 0
+          && data.content is string && data.content.size() > 0
+          && data.ownerId == request.auth.uid;
+    }
+
+    match /mealPlans/{mealPlanId} {
+      allow create: if isSignedIn() && isValidId(mealPlanId) && isValidMealPlan(incoming())
+          && exists(/databases/$(database)/documents/patients/$(incoming().patientId))
+          && get(/databases/$(database)/documents/patients/$(incoming().patientId)).data.ownerId == request.auth.uid;
+      allow get: if isOwner(existing());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if isOwner(existing()) && isValidMealPlan(incoming())
+          && incoming().ownerId == existing().ownerId;
+      allow delete: if isOwner(existing());
+    }
+  }
+}

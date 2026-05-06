@@ -1,0 +1,85 @@
+{
+  "entities": {
+    "Patient": {
+      "title": "Patient",
+      "description": "Information about a patient",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "birthDate": { "type": "string", "format": "date" },
+        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "ownerId": { "type": "string" }
+      },
+      "required": ["fullName", "email", "ownerId"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "A scheduled appointment",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "patientId": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled", "completed"] },
+        "notes": { "type": "string" },
+        "ownerId": { "type": "string" }
+      },
+      "required": ["patientId", "date", "status", "ownerId"]
+    },
+    "Measurement": {
+      "title": "Measurement",
+      "description": "Body composition measurements",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "patientId": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "weight": { "type": "number", "description": "Weight in kg" },
+        "fatPercentage": { "type": "number" },
+        "musclePercentage": { "type": "number" },
+        "waterPercentage": { "type": "number" },
+        "bmi": { "type": "number" },
+        "photoUrl": { "type": "string" },
+        "notes": { "type": "string" },
+        "ownerId": { "type": "string" }
+      },
+      "required": ["patientId", "date", "weight", "ownerId"]
+    },
+    "MealPlan": {
+      "title": "Meal Plan",
+      "description": "Nutrition plan for a patient",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "patientId": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "title": { "type": "string" },
+        "content": { "type": "string", "description": "Markdown content of the plan" },
+        "ownerId": { "type": "string" }
+      },
+      "required": ["patientId", "date", "title", "content", "ownerId"]
+    }
+  },
+  "firestore": {
+    "patients/{patientId}": {
+      "schema": "Patient",
+      "description": "Collection of patients"
+    },
+    "appointments/{appointmentId}": {
+      "schema": "Appointment",
+      "description": "Collection of appointments"
+    },
+    "measurements/{measurementId}": {
+      "schema": "Measurement",
+      "description": "Collection of measurements"
+    },
+    "mealPlans/{mealPlanId}": {
+      "schema": "MealPlan",
+      "description": "Collection of meal plans"
+    }
+  }
+}
